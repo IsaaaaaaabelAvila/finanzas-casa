@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { releaseFromGoal, unrelease } from '../bag';
-import { accountBalance, addMonthsYm, firstPaymentMonth, ledgerStatus, money, monthLabel, planStatus, splitAt, stmtMonthAt, today, ym } from '../calc';
+import { accountBalance, addMonthsYm, cutOf, firstPaymentMonth, ledgerStatus, money, monthLabel, planStatus, splitAt, stmtMonthAt, today, ym } from '../calc';
 import { remove, save } from '../store';
 import { CAT_HINT, CAT_ICON, EXPENSE_CATS, INCOME_CATS, Txn, TxnType, catLabel, normCat } from '../types';
 import { Card, Data, Empty, Field, num, ownerLabel } from '../ui';
@@ -91,7 +91,7 @@ export default function Movements({ d }: { d: Data }) {
     const n = parseInt(toM.months, 10);
     if (!t || !n || n < 2) return;
     const acc = d.allAccounts.find(a => a.id === t.data.accountId);
-    const firstMonth = acc?.data.cutDay && acc.data.payDay ? firstPaymentMonth(t.data.date, acc.data.cutDay, acc.data.payDay) : t.data.date.slice(0, 7);
+    const firstMonth = acc?.data.cutDay && acc.data.payDay ? firstPaymentMonth(t.data.date, cutOf(acc.data)!, acc.data.payDay) : t.data.date.slice(0, 7);
     save('plan', { description: t.data.note || t.data.category, total: t.data.amount, months: n, startDate: t.data.date, firstMonth, paid: [], accountId: t.data.accountId, category: t.data.category, paidBy: t.data.paidBy, txnId: t.id, goalId: toM.goalId || undefined }, t.owner);
     setToM(null);
   }

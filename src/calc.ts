@@ -21,6 +21,9 @@ export function period(cutDay: number, ref = new Date()) {
   return { start: iso(start), end: iso(end), endDate: end, startDate: start };
 }
 
+/** Dia efectivo de corte: si las compras del dia de corte entran al siguiente, el corte cuenta hasta el dia anterior. */
+export const cutOf = (a: Account) => (a.cutNext && a.cutDay && a.cutDay > 1 ? a.cutDay - 1 : a.cutDay);
+
 /** Saldo de la cuenta. Para tarjetas de credito un saldo negativo es deuda. */
 export function accountBalance(acc: Item<Account>, txns: Item<Txn>[], plans: Item<Plan>[], oweLeft = 0): number {
   if (acc.data.auto === 'owe') return -oweLeft; // cuenta de deudas: sale de la lista "Yo debo"
@@ -48,7 +51,7 @@ export interface MinSpend {
 export function minSpend(acc: Item<Account>, txns: Item<Txn>[], plans: Item<Plan>[], now = new Date()): MinSpend | null {
   const a = acc.data;
   if (a.type !== 'credit' || !a.cutDay || !a.minSpend) return null;
-  const p = period(a.cutDay, now);
+  const p = period(cutOf(a)!, now);
   let spent = 0;
   for (const t of txns) if (t.data.type === 'expense' && t.data.accountId === acc.id && t.data.date >= p.start && t.data.date <= p.end) spent += t.data.amount;
   for (const pl of plans) if (pl.data.accountId === acc.id && !pl.data.txnId && pl.data.startDate >= p.start && pl.data.startDate <= p.end) spent += pl.data.total;
@@ -87,7 +90,7 @@ export function goalPlan(target: number, saved: number, deadline?: string, now =
 export function spendCap(acc: Item<Account>, txns: Item<Txn>[], plans: Item<Plan>[], now = new Date()) {
   const a = acc.data;
   if (a.type !== 'credit' || !a.cutDay || !a.maxSpend) return null;
-  const p = period(a.cutDay, now);
+  const p = period(cutOf(a)!, now);
   let spent = 0;
   for (const t of txns) if (t.data.type === 'expense' && t.data.accountId === acc.id && t.data.date >= p.start && t.data.date <= p.end) spent += t.data.amount;
   for (const pl of plans) if (pl.data.accountId === acc.id && !pl.data.txnId && pl.data.startDate >= p.start && pl.data.startDate <= p.end) spent += pl.data.total;
@@ -133,8 +136,9 @@ export const stmtPending = (a: Item<Account>, txns: Item<Txn>[]) => {
   let adv = 0;
   if (a.data.cutDay) {
     const due = parse(s.due);
-    let c = cutIn(due.getFullYear(), due.getMonth(), a.data.cutDay);
-    if (c >= due) c = cutIn(due.getFullYear(), due.getMonth() - 1, a.data.cutDay);
+    const cd = cutOf(a.data)!;
+    let c = cutIn(due.getFullYear(), due.getMonth(), cd);
+    if (c >= due) c = cutIn(due.getFullYear(), due.getMonth() - 1, cd);
     const cut = iso(c);
     adv = txns.filter(t => t.data.accountId === a.id && t.data.date > cut && t.data.date <= s.due && (t.data.type === 'income' || (t.data.type === 'adjust' && t.data.amount > 0))).reduce((x, t) => x + t.data.amount, 0);
   }

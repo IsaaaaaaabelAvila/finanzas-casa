@@ -4,6 +4,7 @@ export interface Account {
   type: AccountType;
   initial: number;      // saldo inicial (debito/efectivo) o deuda inicial (credito)
   cutDay?: number;      // dia de corte (credito)
+  cutNext?: boolean;    // las compras hechas el mismo dia de corte entran al siguiente corte
   payDay?: number;      // dia limite de pago (credito)
   limit?: number;       // limite de credito
   minSpend?: number;    // gasto minimo por periodo para evitar cobro por inactividad

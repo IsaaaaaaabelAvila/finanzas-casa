@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { budgetCtx } from '../budget';
-import { casaPct, firstPaymentMonth, ledgerStatus, monthLabel, money, planAjenaLeft, planOtherPct, planStatus, today, ym } from '../calc';
+import { casaPct, cutOf, firstPaymentMonth, ledgerStatus, monthLabel, money, planAjenaLeft, planOtherPct, planStatus, today, ym } from '../calc';
 import { remove, save } from '../store';
 import { CAT_ICON, EXPENSE_CATS, Plan } from '../types';
 import { Bar, Card, Data, Empty, Field, num, ownerLabel } from '../ui';
@@ -100,7 +100,7 @@ function PlansList({ d, goDebts }: { d: Data; goDebts: () => void }) {
   const otherName = others[0]?.name ?? 'Los demas';
 
   const chosen = cards.find(a => a.id === (accountId || (shared ? '' : cards[0]?.id)));
-  const auto = chosen?.data.cutDay && chosen.data.payDay ? firstPaymentMonth(start, chosen.data.cutDay, chosen.data.payDay) : null;
+  const auto = chosen?.data.cutDay && chosen.data.payDay ? firstPaymentMonth(start, cutOf(chosen.data)!, chosen.data.payDay) : null;
   const firstMonth = firstTouched || !auto ? first : auto;
 
   function submit() {
